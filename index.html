@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Finanzas Pro</title>
+
+<style>
+:root{
+  --bg: #0f172a;
+  --card-bg: rgba(30, 41, 59, 0.7);
+  --accent: #3b82f6;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  --gradient-card: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+}
+
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+
+body{
+  margin:0;
+  background-color: var(--bg);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
+  color:var(--text);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  min-height:100vh;
+}
+
+header{
+  padding:16px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+h1{margin:0;font-size:1.5rem; letter-spacing: -0.5px; font-weight: 700;}
+
+select,input{
+  background:var(--card-bg);
+  color:var(--text);
+  border:1px solid rgba(255,255,255,0.1);
+  padding:10px;
+  border-radius:12px;
+  width:100%;
+  margin-top:6px;
+  outline: none;
+  font-size: 1rem;
+}
+select:focus, input:focus { border-color: var(--accent); }
+
+/* Contenedores Generales */
+.container{
+  padding:20px;
+  display:none;
+  grid-template-columns:1fr;
+  gap:20px;
+  padding-bottom:100px;
+  animation: fadeIn 0.3s ease-in-out;
+}
+.container.active{display:grid}
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+
+/* Glass Panel Base */
+.glass-panel {
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== ESTILOS INICIO ===== */
+.profile-section { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
+.avatar-large {
+  width: 60px; height: 60px; border-radius: 50%; background: #1e293b;
+  background-size: cover; background-position: center; border: 2px solid var(--accent);
+}
+.welcome-text h2 { margin: 0; font-size: 1.2rem; }
+.welcome-text p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.btn-edit { background: transparent; border: 1px solid rgba(255,255,255,0.2); font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; color: var(--muted); margin-top: 4px; }
+
+.hero-card {
+  background: var(--gradient-primary); border-radius: 24px; padding: 25px; color: white;
+  position: relative; overflow: hidden; box-shadow: 0 15px 30px rgba(59, 130, 246, 0.25);
+}
+.hero-card::after {
+  content: ''; position: absolute; top: -50%; right: -20%; width: 200px; height: 200px;
+  background: rgba(255,255,255,0.1); border-radius: 50%; filter: blur(30px);
+}
+.hero-title { font-size: 0.9rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; }
+.hero-balance { font-size: 2.5rem; font-weight: 800; margin: 5px 0 15px 0; }
+.hero-stats { display: flex; gap: 20px; }
+.stat-item small { display: block; opacity: 0.7; font-size: 0.75rem; }
+.stat-item strong { display: block; font-size: 1.1rem; }
+
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.mini-card { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05); padding: 15px; border-radius: 18px; text-align: center; }
+.mini-card h4 { margin: 0 0 5px 0; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+.mini-card .val { font-size: 1.2rem; font-weight: 700; }
+
+.category-list { display: flex; flex-direction: column; gap: 15px; margin-top: 10px; }
+.cat-item { display: flex; flex-direction: column; gap: 6px; }
+.cat-header { display: flex; justify-content: space-between; font-size: 0.9rem; }
+.progress-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 10px; transition: width 0.5s ease; }
+
+/* ===== ESTILOS TARJETAS (NUEVO) ===== */
+.card-carousel {
+  display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+.card-carousel::-webkit-scrollbar { display: none; }
+
+.virtual-card {
+  min-width: 260px; height: 160px; border-radius: 20px; padding: 20px;
+  color: white; position: relative; display: flex; flex-direction: column;
+  justify-content: space-between; cursor: pointer; transition: transform 0.2s;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.virtual-card.active { transform: scale(1.03); border: 2px solid white; }
+.virtual-card.gold { background: linear-gradient(135deg, #d4af37 0%, #f1c40f 100%); }
+.virtual-card.blue { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+.virtual-card.dark { background: linear-gradient(135deg, #000000 0%, #434343 100%); }
+
+.v-card-top { display: flex; justify-content: space-between; font-weight: bold; }
+.v-card-mid { font-size: 1.1rem; letter-spacing: 2px; }
+.v-card-bot { display: flex; justify-content: space-between; align-items: flex-end; }
+
+.kpi-tc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kpi-tc-full { grid-column: span 2; }
+
+/* Estilos Comunes */
+.kpis{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+.card{ background: #1e293b; border-radius:16px; padding:14px; box-shadow:0 10px 25px rgba(0,0,0,.35); }
+.card h3{margin:0;font-size:.8rem;color:var(--muted); text-transform: uppercase;}
+.card .value{margin-top:6px;font-size:1.4rem;font-weight:700}
+
+.main{ display:grid; grid-template-columns:1fr; gap:16px; }
+@media(min-width:900px){ .main{grid-template-columns:2fr 1fr} }
+
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 8px;font-size:.85rem}
+th{color:var(--muted);text-align:left;}
+tr:not(:last-child){border-bottom:1px solid rgba(255,255,255,0.05)}
+
+button{ background:var(--accent); border:none; color:white; padding:8px 14px; border-radius:10px; cursor:pointer; font-weight: 600; }
+button.delete{background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 4px 8px;}
+
+.fab{
+  position:fixed; right:20px; bottom:30px; width:60px; height:60px; border-radius:50%;
+  font-size:30px; background: var(--gradient-primary); box-shadow:0 8px 20px rgba(59,130,246,.5);
+  z-index:100; display: flex; align-items: center; justify-content: center;
+}
+
+.modal{
+  position:fixed; inset:0; background:rgba(0,0,0,.85); display:none;
+  justify-content:center; align-items:center; z-index:200; backdrop-filter:blur(8px);
+}
+.modal .card{width:90%;max-width:360px; background: #1e293b;}
+
+.text-green { color: var(--success); }
+.text-red { color: var(--danger); }
+.text-orange { color: var(--warning); }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Finanzas</h1>
+  <select id="perfil" style="width:auto; padding: 6px 12px; font-weight: 600;">
+    <option value="Inicio">Inicio</option>
+    <option value="Ric">Ric</option>
+    <option value="Tarjetas">Tarjetas</option>
+  </select>
+</header>
+
+<!-- ===== INICIO ===== -->
+<div class="container active" id="inicio">
+  <div class="glass-panel">
+    <div class="profile-section">
+      <div class="avatar-large" id="avatarInicio"></div>
+      <div class="welcome-text">
+        <p>Hola de nuevo,</p>
+        <h2 id="nombrePerfilInicio">Ricardo</h2>
+        <button class="btn-edit" onclick="editarPerfil()">Editar Perfil</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-card">
+    <div class="hero-title">Balance Total</div>
+    <div class="hero-balance" id="dashBalance">$0.00</div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <small>Ingresos Mensuales</small>
+        <strong id="dashIngresos">$0.00</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="mini-card">
+      <h4>Gastos</h4>
+      <div class="val text-red" id="dashEgresos">$0.00</div>
+    </div>
+    <div class="mini-card">
+      <h4>Ahorro</h4>
+      <div class="val text-green" id="dashAhorro">$0.00</div>
+    </div>
+  </div>
+
+  <div class="glass-panel">
+    <h3 style="margin-top:0; margin-bottom:15px; font-size:1rem;">Top Gastos por Categoría</h3>
+    <div class="category-list" id="dashCategorias">
+      <div style="text-align:center; opacity:0.5; font-size:0.9rem;">No hay datos aún</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RIC (CUENTA PRINCIPAL) ===== -->
+<div class="container" id="ric">
+  <div class="kpis">
+    <div class="card"><h3>Ingresos</h3><div class="value text-green" id="ingresos">$0</div></div>
+    <div class="card"><h3>Egresos</h3><div class="value text-red" id="egresos">$0</div></div>
+    <div class="card"><h3>Ahorro</h3><div class="value text-orange" id="ahorro">$0</div></div>
+    <div class="card"><h3>Balance</h3><div class="value" id="balance">$0</div></div>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <h3>Movimientos Recientes</h3>
+      <table>
+        <thead><tr><th>Fecha</th><th>Cat.</th><th>$</th><th></th></tr></thead>
+        <tbody id="lista"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Distribución</h3>
+      <canvas id="grafica" height="200" width="300" style="width:100%"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TARJETAS (HOJA INDEPENDIENTE) ===== -->
+<div class="container" id="tarjetas">
+  <div class="card-carousel" id="carouselTarjetas">
+    <div class="virtual-card gold active" onclick="seleccionarTC(0)">
+      <div class="v-card-top"><span>VISA</span><span>GOLD</span></div>
+      <div class="v-card-mid">**** **** **** 4582</div>
+      <div class="v-card-bot"><span>LIMIT: $20,000</span></div>
+    </div>
+    <div class="virtual-card blue" onclick="seleccionarTC(1)">
+      <div class="v-card-top"><span>MC</span><span>PRO</span></div>
+      <div class="v-card-mid">**** **** **** 1120</div>
+      <div class="v-card-bot"><span>LIMIT: $15,000</span></div>
+    </div>
+  </div>
+
+  <div class="kpi-tc-grid">
+    <div class="card"><h3>Compra</h3><div class="value text-red" id="tcCompra">$0</div></div>
+    <div class="card"><h3>Pago</h3><div class="value text-green" id="tcPago">$0</div></div>
+    <div class="card kpi-tc-full">
+      <h3>Pendiente por Pagar</h3>
+      <div class="value" id="tcPendiente">$0</div>
+      <div class="progress-bg" style="margin-top:10px">
+        <div class="progress-fill" id="tcBarra" style="width: 0%; background: var(--warning);"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <h3>Movimientos de Tarjeta</h3>
+      <table>
+        <thead><tr><th>Fecha</th><th>Tipo</th><th>$</th><th></th></tr></thead>
+        <tbody id="listaTC"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Compra vs Pago</h3>
+      <canvas id="graficaTC" height="200" width="300" style="width:100%"></canvas>
+    </div>
+  </div>
+</div>
+
+<button class="fab" id="fabBtn" onclick="abrir()">+</button>
+
+<!-- MODAL MOVIMIENTOS -->
+<div class="modal" id="modal">
+  <div class="card">
+    <h3 id="modalTitulo">Nuevo Movimiento</h3>
+    <label style="font-size:0.8rem; color:var(--muted)">Fecha</label>
+    <input type="date" id="fecha"/>
+
+    <label id="lblTipo" style="font-size:0.8rem; color:var(--muted); margin-top:10px; display:block">Tipo</label>
+    <select id="tipo">
+      <option>Ingreso</option>
+      <option>Egreso</option>
+    </select>
+
+    <div id="wrapperCategoria">
+      <select id="categoria">
+        <option value="">Selecciona Categoría</option>
+        <option>Ahorro</option><option>Comida</option><option>Carro</option>
+        <option>Diversión</option><option>Hogar</option><option>Renta</option>
+        <option>Salud</option><option>Servicios</option><option>Tarjetas</option><option>Otro</option>
+      </select>
+    </div>
+
+    <input placeholder="Motivo" id="motivo"/>
+    <input type="number" placeholder="Monto ($)" id="monto"/>
+
+    <div style="display:flex; gap:10px; margin-top:15px;">
+      <button onclick="cerrarModal()" style="background:#334155; flex:1">Cancelar</button>
+      <button onclick="guardar()" style="flex:1">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PERFIL -->
+<div class="modal" id="modalPerfil">
+  <div class="card">
+    <h3>Editar Perfil</h3>
+    <input id="nombreInput" placeholder="Tu Nombre"/>
+    <div style="margin-top:10px; border: 1px dashed #475569; padding: 20px; text-align: center; border-radius: 8px;">
+        <label for="fileInput" style="cursor:pointer; color: var(--accent); font-weight:bold;">Subir Foto</label>
+        <input type="file" id="fileInput" accept="image/*" onchange="cargarFoto(event)" style="display:none"/>
+    </div>
+    <button onclick="guardarPerfil()" style="width:100%;margin-top:15px;padding:12px">Guardar Cambios</button>
+  </div>
+</div>
+
+<script>
+// Datos base: Ric y Tarjetas (índice 0 y 1)
+let datos = JSON.parse(localStorage.getItem("finanzas_v3") || "{\"Ric\":[], \"TC\":[[], []]}");
+
+const perfilSel = document.getElementById("perfil");
+const fabBtn = document.getElementById("fabBtn");
+const modal = document.getElementById("modal");
+let tcSeleccionada = 0;
+
+function actualizarVista() {
+  const v = perfilSel.value;
+  document.querySelectorAll(".container").forEach(c => c.classList.remove("active"));
+  document.getElementById(v.toLowerCase()).classList.add("active");
+  fabBtn.style.display = (v === "Inicio") ? "none" : "flex";
+
+  if(v === "Ric") renderRic();
+  if(v === "Inicio") renderInicio();
+  if(v === "Tarjetas") renderTarjetas();
+}
+
+perfilSel.onchange = actualizarVista;
+
+function abrir(){ 
+  const v = perfilSel.value;
+  document.getElementById("fecha").valueAsDate = new Date();
+  const tipoSel = document.getElementById("tipo");
+  const wrapperCat = document.getElementById("wrapperCategoria");
+  const titulo = document.getElementById("modalTitulo");
+
+  if(v === "Tarjetas"){
+    titulo.textContent = "Movimiento TC";
+    tipoSel.innerHTML = '<option>Compra</option><option>Pago</option>';
+    wrapperCat.classList.add("hidden");
+  } else {
+    titulo.textContent = "Nuevo Movimiento";
+    tipoSel.innerHTML = '<option>Ingreso</option><option>Egreso</option>';
+    wrapperCat.classList.remove("hidden");
+  }
+  modal.style.display = "flex"; 
+}
+
+function cerrarModal(){ modal.style.display = "none"; }
+
+function guardar(){
+  const v = perfilSel.value;
+  const monto = +document.getElementById("monto").value;
+  if(!monto) return;
+
+  const item = {
+    fecha: document.getElementById("fecha").value,
+    tipo: document.getElementById("tipo").value,
+    motivo: document.getElementById("motivo").value,
+    monto: monto
+  };
+
+  if(v === "Ric"){
+    item.categoria = document.getElementById("categoria").value;
+    datos.Ric.push(item);
+  } else {
+    datos.TC[tcSeleccionada].push(item);
+  }
+
+  localStorage.setItem("finanzas_v3", JSON.stringify(datos));
+  document.getElementById("monto").value = "";
+  document.getElementById("motivo").value = "";
+  cerrarModal();
+  actualizarVista();
+}
+
+// --- RENDERS ---
+
+function renderRic(){
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+  let i=0, e=0, a=0;
+  [...datos.Ric].reverse().forEach((m, idx) => {
+    m.tipo === "Ingreso" ? i+=m.monto : e+=m.monto;
+    if(m.categoria === "Ahorro") a+=m.monto;
+    lista.innerHTML += `<tr>
+      <td><b>${m.fecha.slice(5)}</b><br><small>${m.motivo}</small></td>
+      <td>${m.categoria}</td>
+      <td class="${m.tipo==='Ingreso'?'text-green':''}">$${m.monto.toFixed(2)}</td>
+      <td><button class="delete" onclick="borrarRic(${datos.Ric.length-1-idx})">✕</button></td>
+    </tr>`;
+  });
+  document.getElementById("ingresos").textContent = "$"+i.toFixed(0);
+  document.getElementById("egresos").textContent = "$"+e.toFixed(0);
+  document.getElementById("ahorro").textContent = "$"+a.toFixed(0);
+  document.getElementById("balance").textContent = "$"+(i-e).toFixed(0);
+  dibujarGrafica("grafica", i, e, "ING", "EGR");
+}
+
+function renderTarjetas(){
+  const lista = document.getElementById("listaTC");
+  lista.innerHTML = "";
+  let compras=0, pagos=0;
+  const movs = datos.TC[tcSeleccionada] || [];
+
+  [...movs].reverse().forEach((m, idx) => {
+    m.tipo === "Compra" ? compras += m.monto : pagos += m.monto;
+    lista.innerHTML += `<tr>
+      <td><b>${m.fecha.slice(5)}</b><br><small>${m.motivo}</small></td>
+      <td>${m.tipo}</td>
+      <td class="${m.tipo==='Pago'?'text-green':''}">$${m.monto.toFixed(2)}</td>
+      <td><button class="delete" onclick="borrarTC(${movs.length-1-idx})">✕</button></td>
+    </tr>`;
+  });
+
+  const pendiente = compras - pagos;
+  document.getElementById("tcCompra").textContent = "$"+compras.toFixed(0);
+  document.getElementById("tcPago").textContent = "$"+pagos.toFixed(0);
+  document.getElementById("tcPendiente").textContent = "$"+pendiente.toFixed(0);
+  
+  const pct = compras > 0 ? Math.min((pagos/compras)*100, 100) : 0;
+  document.getElementById("tcBarra").style.width = pct + "%";
+
+  dibujarGrafica("graficaTC", compras, pagos, "COMP", "PAGO");
+}
+
+function renderInicio(){
+  const r = datos.Ric;
+  let i=0, e=0, a=0;
+  let cats = {};
+  r.forEach(m => {
+    m.tipo === "Ingreso" ? i+=m.monto : e+=m.monto;
+    if(m.categoria === "Ahorro") a+=m.monto;
+    if(m.tipo === "Egreso"){
+      cats[m.categoria] = (cats[m.categoria] || 0) + m.monto;
+    }
+  });
+
+  document.getElementById("dashBalance").textContent = "$"+(i-e).toLocaleString();
+  document.getElementById("dashIngresos").textContent = "$"+i.toLocaleString();
+  document.getElementById("dashEgresos").textContent = "$"+e.toLocaleString();
+  document.getElementById("dashAhorro").textContent = "$"+a.toLocaleString();
+
+  const listC = document.getElementById("dashCategorias");
+  listC.innerHTML = "";
+  Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,4).forEach(([c, v]) => {
+    const p = e > 0 ? (v/e)*100 : 0;
+    listC.innerHTML += `<div class="cat-item">
+      <div class="cat-header"><span>${c}</span><span>$${v.toFixed(0)}</span></div>
+      <div class="progress-bg"><div class="progress-fill" style="width:${p}%; background:var(--accent)"></div></div>
+    </div>`;
+  });
+}
+
+function seleccionarTC(idx){
+  tcSeleccionada = idx;
+  document.querySelectorAll(".virtual-card").forEach((c, i) => {
+    c.classList.toggle("active", i === idx);
+  });
+  renderTarjetas();
+}
+
+function borrarRic(i){ if(confirm("¿Borrar?")){ datos.Ric.splice(i,1); save(); renderRic(); }}
+function borrarTC(i){ if(confirm("¿Borrar?")){ datos.TC[tcSeleccionada].splice(i,1); save(); renderTarjetas(); }}
+function save(){ localStorage.setItem("finanzas_v3", JSON.stringify(datos)); }
+
+function dibujarGrafica(id, val1, val2, l1, l2){
+  const can = document.getElementById(id);
+  const ctx = can.getContext("2d");
+  ctx.clearRect(0,0,300,200);
+  const max = Math.max(val1, val2, 1);
+  
+  ctx.fillStyle = "rgba(255,255,255,0.05)";
+  ctx.fillRect(50, 20, 60, 150);
+  ctx.fillRect(180, 20, 60, 150);
+
+  ctx.fillStyle = id === "grafica" ? "#10b981" : "#ef4444"; 
+  ctx.fillRect(50, 170 - (val1/max)*150, 60, (val1/max)*150);
+
+  ctx.fillStyle = id === "grafica" ? "#ef4444" : "#10b981";
+  ctx.fillRect(180, 170 - (val2/max)*150, 60, (val2/max)*150);
+
+  ctx.fillStyle = "#fff"; ctx.font = "12px sans-serif";
+  ctx.fillText(l1, 65, 190); ctx.fillText(l2, 195, 190);
+}
+
+// Perfil
+function editarPerfil(){ 
+  document.getElementById("nombreInput").value = localStorage.getItem("perfilNombre") || "Ricardo";
+  document.getElementById("modalPerfil").style.display="flex"; 
+}
+function guardarPerfil(){
+  localStorage.setItem("perfilNombre", document.getElementById("nombreInput").value);
+  document.getElementById("modalPerfil").style.display="none";
+  renderInicio();
+}
+function cargarFoto(e){
+  const f = e.target.files[0];
+  const r = new FileReader();
+  r.onload = () => { 
+    localStorage.setItem("perfilFoto", r.result); 
+    document.getElementById("avatarInicio").style.backgroundImage = `url(${r.result})`;
+  };
+  r.readAsDataURL(f);
+}
+
+// Init
+(function(){
+  const f = localStorage.getItem("perfilFoto");
+  if(f) document.getElementById("avatarInicio").style.backgroundImage = `url(${f})`;
+  actualizarVista();
+})();
+</script>
+
+</body>
+</html>
